@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>सङ्गठित संस्थान विशेष - Model Exam Set 3 (50 MCQs)</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --secondary: #f4f6f9;
+            --success: #28a745;
+            --danger: #dc3545;
+            --dark: #333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--secondary);
+            margin: 0;
+            padding: 15px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary);
+            font-size: 22px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+
+        .timer-box {
+            position: sticky;
+            top: 10px;
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            color: #856404;
+            z-index: 100;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .user-info {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .user-info input {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0 16px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        #exam-section {
+            display: none;
+        }
+
+        .q-card {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .q-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            white-space: pre-line;
+        }
+
+        .options label {
+            display: block;
+            background: #fff;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .options label:hover {
+            background: #f1f1f1;
+        }
+
+        .options input {
+            margin-right: 10px;
+        }
+
+        .btn-start, .btn-submit-simple {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .btn-submit-simple {
+            background: var(--success);
+        }
+
+        .btn-start:hover {
+            background: #004085;
+        }
+
+        .btn-submit-simple:hover {
+            background: #218838;
+        }
+
+        #result-box {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            background: #ffffff;
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 18px;
+        }
+
+        .pass { color: var(--success); font-weight: bold; font-size: 24px; }
+        .fail { color: var(--danger); font-weight: bold; font-size: 24px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🇳🇵 सङ्गठित संस्थान तयारी - Model Exam Set 2 (50 MCQs)</h1>
+
+    <!-- Registration Section -->
+    <div id="registration-section" class="user-info">
+        <h3>परीक्षार्थीको विवरण (Student Details):</h3>
+        <form id="startForm">
+            <label>पूरा नाम:</label>
+            <input type="text" id="userName" name="Name" required placeholder="तपाईंको नाम">
+            
+            <label>मोबाइल नम्बर:</label>
+            <input type="tel" id="userPhone" name="Phone" required placeholder="९८XXXXXXXX">
+            
+            <label>ठेगाना:</label>
+            <input type="text" id="userAddress" name="Address" required placeholder="जिल्ला / स्थानीय तह">
+
+            <button type="submit" class="btn-start">परीक्षा सुरु गर्नुहोस् (Start Exam)</button>
+        </form>
+    </div>
+
+    <!-- Exam Section -->
+    <div id="exam-section">
+        <div class="timer-box" id="timer">समय बाँकी: ५०:००</div>
+
+        <form id="quizForm">
+            <div id="questions-container"></div>
+
+            <!-- Hidden inputs for Formspree -->
+            <input type="hidden" id="hiddenName" name="Name">
+            <input type="hidden" id="hiddenPhone" name="Phone">
+            <input type="hidden" id="hiddenAddress" name="Address">
+            <input type="hidden" id="hiddenScore" name="Score">
+            <input type="hidden" id="hiddenStatus" name="Status">
+            <input type="hidden" id="hiddenBreakdown" name="Marks_Breakdown">
+
+            <!-- Submit Button -->
+            <button type="submit" class="btn-submit-simple">उत्तर बुझाउनुहोस् (Submit Exam)</button>
+        </form>
+    </div>
+
+    <!-- Result Section -->
+    <div id="result-box"></div>
+</div>
+
+<script>
+    // Formspree URL
+    const FORMSPREE_URL = "https://formspree.io/f/xjgnqgpb";
+
+    const questions = [
+        // General Knowledge & Geography/History Section (1-25)
+        { q: "१. भूपरिपेष्ठित मुलुकहरूमध्ये विश्वको सबैभन्दा सानो भूपरिपेष्ठित राष्ट्र कुन हो?", a: ["(A) भ्याटिकन सिटी", "(B) सान मारिनो", "(C) लिचटेनस्टाइन", "(D) मोनाको"], c: 0 },
+        { q: "२. एसिया महादेश र युरोप महादेशलाई छुट्याउने प्राकृतिक पर्वतशृङ्खला कुन हो?", a: ["(A) एन्डिज पर्वतशृङ्खला", "(B) युराल पर्वतशृङ्खला", "(C) एल्प्स पर्वतशृङ्खला", "(D) रोकी पर्वतशृङ्खला"], c: 1 },
+        { q: "३. क्षेत्रफलका आधारमा नेपालको सबैभन्दा ठूलो र सबैभन्दा सानो राष्ट्रिय निकुञ्ज क्रमशः कुन-कुन हुन्?", a: ["(A) चितवन र शिवपुरी नागार्जुन", "(B) से-फोक्सुन्डो र रारा", "(C) मकालु बरुण र खप्तड", "(D) लङटाङ र पारसा"], c: 1 },
+        { q: "४. उत्तर अमेरिका महादेशको सबैभन्दा लामो नदी कुन हो?", a: ["(A) मिसिसिपी-मिसौरी", "(B) अमेजन", "(C) सेन्ट लरेन्स", "(D) म्याकेन्जी"], c: 0 },
+        { q: "५. नेपालको भूगोल अनुसार 'पाँचपोखरी' भनेर चिनिने प्रसिद्ध धार्मिक तथा पर्यटकीय स्थल कुन जिल्लामा पर्दछ?", a: ["(A) रसुवा", "(B) सोलुखुम्बु", "(C) सिन्धुपाल्चोक", "(D) मनाङ"], c: 2 },
+        { q: "६. किराँतकालीन इतिहासमा पहिलो र अन्तिम किराँती राजा क्रमशः को-को हुन्?", a: ["(A) यलम्बर र गास्ती", "(B) भुक्तमान र यलम्बर", "(C) जितेदास्ती र गास्ती", "(D) यलम्बर र पटुक"], c: 0 },
+        { q: "७. नेपालमा न्याय प्रणालीको विकासमा महत्त्वपूर्ण योगदान मानिने 'मानव न्यायशास्त्र' को रचना कुन मल्ल राजाले गराएका हुन्?", a: ["(A) महेन्द्र मल्ल", "(B) जयस्थिति मल्ल", "(C) भुपालेन्द्र मल्ल", "(D) सिद्धिनरसिंह मल्ल"], c: 1 },
+        { q: "८. शाहवंशीय राजा द्रव्य शाहले लिगलिगकोटको दौड जितेर गोरखा राज्यको स्थापना कहिले गरेका थिए?", a: ["(A) वि.सं. १६१६ भाद्र २५", "(B) वि.सं. १६२५ असोज १०", "(C) वि.सं. १५५९ कात्तिक १५", "(D) वि.सं. १६८० साउन १"], c: 0 },
+        { q: "९. दोस्रो विश्वयुद्धको क्रममा बेलायतका प्रधानमन्त्री को थिए?", a: ["(A) वुड्रो विल्सन", "(B) नेभिल चेम्बरलेन", "(C) विन्स्टन चर्चिल", "(D) ह्यारी ट्रुम्यान"], c: 2 },
+        { q: "१०. एसियाली महादेशमा 'सैनिक तानाशाही' र 'मेइजी पुनर्जागरण' (Meiji Restoration) को ऐतिहासिक घटना कुन देशसँग सम्बन्धित छ?", a: ["(A) चीन", "(B) जापान", "(C) दक्षिण कोरिया", "(D) भियतनाम"], c: 1 },
+        { q: "११. संयुक्त राष्ट्रसङ्घ (UNO) को सर्वोच्च न्यायिक अङ्ग 'अन्तर्राष्ट्रिय न्यायालय' (ICJ) मा कति जना न्यायाधीशहरू रहन्छन्?", a: ["(A) ९ जना", "(B) १० जना", "(C) १२ जना", "(D) १५ जना"], c: 3 },
+        { q: "१२. संयुक्त राष्ट्रसङ्घको बडापत्र (Charter) मा हस्ताक्षर गर्ने संस्थापक सदस्य राष्ट्रहरूको सङ्ख्या कति थियो?", a: ["(A) ५०", "(B) ५१", "(C) ५५", "(D) ६०"], c: 1 },
+        { q: "१३. सार्क (SAARC) को वर्तमान संस्थागत संरचना अनुसार यसको 'सचिवालय' काठमाडौँमा स्थापना गर्ने निर्णय कुन शिखर सम्मेलनले गरेको थियो?", a: ["(A) पहिलो शिखर सम्मेलन (ढाका)", "(B) दोस्रो शिखर सम्मेलन (बेङ्गलोर)", "(C) तेस्रो शिखर सम्मेलन (काठमाडौँ)", "(D) चौथो शिखर सम्मेलन (इस्लामाबाद)"], c: 1 },
+        { q: "१४. युरोपेली सङ्घ (EU) को आधिकारिक मुद्रा 'युरो' (Euro) प्रचलनमा कहिलेदेखि आएको हो?", a: ["(A) सन् १९९५ जनवरी १", "(B) सन् १९९९ जनवरी १", "(C) सन् २००२ जनवरी १", "(D) सन् २००५ अप्रिल १"], c: 2 },
+        { q: "१५. नेपाल बहुपक्षीय प्राविधिक तथा आर्थिक सहयोगका लागि बङ्गालको खाडीको प्रयास (BIMSTEC) को सदस्य कहिले बनेको हो?", a: ["(A) सन् १९९७ जुन ६", "(B) सन् २००४ फेब्रुअरी २४", "(C) सन् २००८ डिसेम्बर १४", "(D) सन् २०१० नोभेम्बर ५"], c: 1 },
+        { q: "१६. नेपालको वर्तमान संविधान अनुसार राष्ट्रपतिले कसको सिफारिसमा प्रतिनिधि सभाको विघटन गर्न सक्ने व्यवस्था छ?", a: ["(A) प्रधानन्यायाधीश", "(B) मन्त्रिपरिषद्", "(C) सभामुख", "(D) राष्ट्रिय सभाका अध्यक्ष"], c: 1 },
+        { q: "१७. नेपालको संविधान अनुसार सङ्घीय कार्यपालिकाको प्रमुख को रहने व्यवस्था छ?", a: ["(A) राष्ट्रपति", "(B) उपराष्ट्रपति", "(C) प्रधानमन्त्री", "(D) सभामुख"], c: 2 },
+        { q: "१८. नेपालको संविधान अनुसार संवैधानिक परिषदमा अध्यक्षसहित जम्मा कति जना सदस्य रहने व्यवस्था छ?", a: ["(A) ५ जना", "(B) ६ जना", "(C) ७ जना", "(D) ९ जना"], c: 1 },
+        { q: "१९. नेपालको संविधान अनुसार प्रदेशको कार्यकारी अधिकार कसमा निहित रहने व्यवस्था छ?", a: ["(A) प्रदेश प्रमुख", "(B) प्रदेश मन्त्रिपरिषद्", "(C) प्रदेश सभाका सभामुख", "(D) मुख्यमन्त्री"], c: 1 },
+        { q: "२०. नेपालको संविधानको कुन अनुसूचीमा 'प्रदेशको अधिकारको सूची' उल्लेख गरिएको छ?", a: ["(A) अनुसूची ५", "(B) अनुसूची ६", "(C) अनुसूची ७", "(D) अनुसूची ८"], c: 1 },
+        { q: "२१. सूर्यको किरणमा पाइने कुन भिटामिन मानव शरीरका लागि उपयोगी मानिन्छ?", a: ["(A) भिटामिन A", "(B) भिटामिन B", "(C) भिटामिन C", "(D) भिटामिन D"], c: 3 },
+        { q: "२२. पदार्थको चौथो अवस्था (Fourth State of Matter) भनेर कसलाई चिनिन्छ?", a: ["(A) ठोस (Solid)", "(B) तरल (Liquid)", "(C) ग्यास (Gas)", "(D) प्लाज्मा (Plasma)"], c: 3 },
+        { q: "२३. भूकम्पको तीव्रता (Magnitude) मापन गर्न प्रयोग गरिने स्केललाई के भनिन्छ?", a: ["(A) मर्कली स्केल", "(B) रिक्टर स्केल", "(C) केल्भिन स्केल", "(D) डेसिबल स्केल"], c: 1 },
+        { q: "२४. कम्प्युटर भाषामा 'HTML' को पूर्ण रूप (Full Form) के हो?", a: ["(A) Hyper Text Markup Language", "(B) High Text Marking Language", "(C) Hyper Transfer Markup Logic", "(D) Home Tool Markup Language"], c: 0 },
+        { q: "२५. वंशाणुगत गुणहरू एक पुस्ताबाट अर्को पुस्तामा हस्तान्तरण गर्ने मुख्य जैविक वाहक (Genetic Carrier) कुन हो?", a: ["(A) RNA", "(B) DNA", "(C) ATP", "(D) WBC"], c: 1 },
+
+        // Public Enterprises & Economy (26-35)
+        { q: "२६. विद्युत उत्पादन कम्पनी लिमिटेड कुन मन्त्रालयअन्तर्गत पर्दछ?", a: ["(A) अर्थ मन्त्रालय", "(B) उद्योग, वाणिज्य तथा आपूर्ति मन्त्रालय", "(C) ऊर्जा, जलस्रोत तथा सिंचाइ मन्त्रालय", "(D) भौतिक पूर्वाधार तथा यातायात मन्त्रालय"], c: 2 },
+        { q: "२७. नेपाल वन निगम लिमिटेड कुन क्षेत्रमा वर्गीकृत गरिएको छ?", a: ["(A) सेवा क्षेत्र", "(B) व्यापारिक क्षेत्र", "(C) औद्योगिक क्षेत्र", "(D) जनउपयोगी क्षेत्र"], c: 1 },
+        { q: "२८. कृषि सामग्री कम्पनी लिमिटेड कुन मन्त्रालयअन्तर्गत पर्दछ?", a: ["(A) उद्योग, वाणिज्य तथा आपूर्ति मन्त्रालय", "(B) अर्थ मन्त्रालय", "(C) कृषि तथा पशुपन्छी विकास मन्त्रालय", "(D) वन तथा वातावरण मन्त्रालय"], c: 2 },
+        { q: "२९. राष्ट्रिय जीवन बीमा कम्पनी लिमिटेड कुन क्षेत्रमा पर्दछ?", a: ["(A) वित्तीय क्षेत्र", "(B) सेवा क्षेत्र", "(C) व्यापारिक क्षेत्र", "(D) औद्योगिक क्षेत्र"], c: 0 },
+        { q: "३०. आर्थिक सर्वेक्षण अनुसार नेपालमा सबैभन्दा कम प्रतिव्यक्ति आय भएको प्रदेश कुन हो?", a: ["(क) कर्णाली प्रदेश", "(ख) मधेश प्रदेश", "(ग) सुदूरपश्चिम प्रदेश", "(घ) लुम्बिनी प्रदेश"], c: 1 },
+        { q: "३१. नेपाल भ्रमण गर्ने पर्यटकको औसत बसाइ कति दिन रहेको छ?", a: ["(क) १५.०० दिन", "(ख) १५.५० दिन", "(ग) १६.३४ दिन", "(घ) १४.२५ दिन"], c: 2 },
+        { q: "३२. नेपालमा कुल पर्यटकमध्ये कुन उद्देश्यले आउने पर्यटकको प्रतिशत सबैभन्दा बढी छ?", a: ["(क) तीर्थयात्रा", "(ख) पर्वतारोहण तथा पदयात्रा", "(ग) मनोरञ्जन, विदा र यात्रा", "(घ) व्यापारिक कार्य"], c: 2 },
+        { q: "३३. नेपालको कुल GDP मा प्राथमिक क्षेत्र (Primary Sector) को योगदान कति प्रतिशत रहेको छ?", a: ["(क) १३.७३%", "(ख) २४.४६%", "(ग) ६१.८१%", "(घ) १४.२०%"], c: 1 },
+        { q: "३४. लगानीको आधारमा नेपालमा सबैभन्दा बढी लगानी गर्ने प्रमुख देश कुन हो?", a: ["(क) भारत", "(ख) अमेरिका", "(ग) चीन", "(घ) दक्षिण कोरिया"], c: 2 },
+        { q: "३५. कार्यालयमा प्राप्त भएका पत्रहरू दर्ता गरी सम्बन्धित शाखामा पठाउने कार्यलाई के भनिन्छ?", a: ["(A) चलानी", "(B) पेस वा पेशी", "(C) फाइलिङ", "(D) अभिलेखीकरण"], c: 1 },
+
+        // Mathematics Section from Image (36-40)
+        { q: "३६. अभिव्यक्ति (11.98 × 11.98 + 11.98 × x + 0.02 × 0.02) लाई एक पूर्ण वर्ग बनाउनका लागि x को मान कति हुन्छ?", a: ["(A) 11.98", "(B) 0.02", "(C) 0.04", "(D) 0.08"], c: 2 },
+        { q: "३७. एकजना व्यापारीले रु. 1 मा 6 वटाको दरले चकलेट किन्दछ। यदि उनले 20% नाफा कमाउने हो भने एक रुपियाँमा कति वटाको दरले चकलेट बेच्नुपर्ला?", a: ["(A) 3", "(B) 4", "(C) 5", "(D) 6"], c: 2 },
+        { q: "३८. रु. 450 को वार्षिक 4.5% ब्याजदरले कति वर्षमा साधारण ब्याज रु. 81 हुन्छ?", a: ["(A) 3.5 वर्ष", "(B) 4 वर्ष", "(C) 4.5 वर्ष", "(D) 5 वर्ष"], c: 1 },
+        { q: "३९. A, B र C ले कुनै एउटा काम क्रमशः 20, 30 र 60 दिनमा गर्न सक्छन्। यदि A लाई B र C ले प्रत्येक तेस्रो दिन सहयोग गर्छन् भने सो काम A ले कति दिनमा सक्याउला?", a: ["(A) 12 दिन", "(B) 15 दिन", "(C) 16 दिन", "(D) 18 दिन"], c: 1 },
+        { q: "४०. 8 जना व्यक्तिहरूको औसत तौल 2.5 kg ले बढ्छ जब तिनीहरू मध्ये 65 kg तौल भएको व्यक्तिको ठाउँमा नयाँ व्यक्ति आउँछ। त्यसो भए उक्त नयाँ व्यक्तिको तौल कति kg होला?", a: ["(A) 76 kg", "(B) 76.5 kg", "(C) 85 kg", "(D) Data Inadequate"], c: 2 },
+
+        // Management & General Knowledge (41-50)
+        { q: "४१. 'Scalar Chain (आदेशको शृङ्खला)' सिद्धान्त कसले प्रतिपादन गरेका हुन्?", a: ["(A) एफ. डब्लु. टेलर", "(B) हेनरी फेयोल", "(C) म्याक्स वेबर", "(D) लुथर गुलिक"], c: 1 },
+        { q: "४२. निम्नमध्ये कुन व्यवस्थापनको कार्य (Function of Management) होइन?", a: ["(A) योजना (Planning)", "(B) संगठन (Organizing)", "(C) नियन्त्रण (Controlling)", "(D) न्यायनिर्णय (Judiciary)"], c: 3 },
+        { q: "४३. E-Governance को मुख्य उद्देश्य के हो?", a: ["(A) सरकारी खर्च बढाउनु", "(B) सूचना प्रविधिमार्फत छिटो, पारदर्शी र प्रभावकारी सेवा प्रदान गर्नु", "(C) कर्मचारी संख्या बढाउनु", "(D) कागजी काम बढाउनु"], c: 1 },
+        { q: "४४. निम्नमध्ये कुन POSDCORB को 'B' ले जनाउँछ?", a: ["(A) Budgeting (बजेटिङ)", "(B) Building (भवन निर्माण)", "(C) Balancing (सन्तुलन)", "(D) Banking (बैंकिङ)"], c: 0 },
+        { q: "४५. 'आवश्यकताको सोपान सिद्धान्त' (Hierarchy of Needs Theory) का प्रतिपादक को हुन्?", a: ["(A) डगलस म्याकग्रेगर", "(B) फ्रेडरिक हर्जबर्ग", "(C) अब्राहम म्यास्लो", "(D) क्रिस आर्जिरिस"], c: 2 },
+        { q: "४६. नेपालमा नागरिक बडापत्र अनिवार्य रूपमा लागू भएको वर्ष कुन हो?", a: ["(A) वि.सं. २०५८", "(B) वि.सं. २०६०", "(C) वि.सं. २०७०", "(D) वि.सं. २०७५"], c: 1 },
+        { q: "४७. नियन्त्रण (Controlling) कार्यको पहिलो चरण कुन हो?", a: ["(A) कार्यसम्पादनको मापन", "(B) सुधारात्मक कदम चाल्नु", "(C) मानक वा प्रमाप निर्धारण", "(D) विचलनको विश्लेषण"], c: 2 },
+        { q: "४८. सार्वजनिक संस्थानको अवधारणा नेपालमा कहिलेदेखि सुरु भएको मानिन्छ?", a: ["(A) वि.सं. १९९०", "(B) वि.सं. १९९३", "(C) वि.सं. २००७", "(D) वि.सं. २०१३"], c: 1 },
+        { q: "४९. सबैभन्दा बढी सञ्चित नोक्सान भएको सार्वजनिक संस्थान कुन हो?", a: ["(A) नेपाल वायुसेवा निगम", "(B) राष्ट्रिय आवास कम्पनी लि.", "(C) जनकपुर चुरोट कारखाना लि.", "(D) उदयपुर सिमेन्ट उद्योग लि."], c: 0 },
+        { q: "५०. नेपाल सरकारको ५० प्रतिशतभन्दा बढी स्वामित्व भएका सार्वजनिक संस्थानको संख्या कति छ?", a: ["(A) २०", "(B) २३", "(C) २४", "(D) २५"], c: 3 }
+    ];
+
+    let timerInterval;
+
+    document.getElementById('startForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        document.getElementById('hiddenName').value = document.getElementById('userName').value;
+        document.getElementById('hiddenPhone').value = document.getElementById('userPhone').value;
+        document.getElementById('hiddenAddress').value = document.getElementById('userAddress').value;
+
+        document.getElementById('registration-section').style.display = 'none';
+        document.getElementById('exam-section').style.display = 'block';
+        document.getElementById('timer').style.display = 'block';
+
+        renderQuestions();
+        startTimer();
+    });
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        questions.forEach((q, index) => {
+            let qHtml = `<div class="q-card"><div class="q-title">${q.q}</div><div class="options">`;
+            q.a.forEach((opt, optIndex) => {
+                qHtml += `<label><input type="radio" name="q${index}" value="${optIndex}"> ${opt}</label>`;
+            });
+            qHtml += `</div></div>`;
+            container.innerHTML += qHtml;
+        });
+    }
+
+    function startTimer() {
+        let timeLeft = 50 * 60;
+        const timerDisplay = document.getElementById('timer');
+        timerInterval = setInterval(() => {
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            timerDisplay.innerHTML = `समय बाँकी: ${minutes}:${seconds}`;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert("समय सकियो! परीक्षा स्वत: सबमिट हुँदैछ।");
+                document.getElementById('quizForm').requestSubmit();
+            }
+            timeLeft--;
+        }, 1000);
+    }
+
+    document.getElementById('quizForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        clearInterval(timerInterval);
+
+        let correctCount = 0;
+        let wrongCount = 0;
+        let skippedCount = 0;
+
+        questions.forEach((q, index) => {
+            const selected = document.querySelector(`input[name="q${index}"]:checked`);
+            if (selected) {
+                if (parseInt(selected.value) === q.c) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+            } else {
+                skippedCount++;
+            }
+        });
+
+        const positiveMarks = correctCount * 2;
+        const negativeMarks = wrongCount * 0.4;
+        let finalScore = positiveMarks - negativeMarks;
+        if (finalScore < 0) finalScore = 0;
+
+        const isPassed = finalScore >= 40;
+        const statusText = isPassed ? "PASS" : "FAIL";
+
+        document.getElementById('hiddenScore').value = `${finalScore.toFixed(1)} / 100`;
+        document.getElementById('hiddenStatus').value = statusText;
+        document.getElementById('hiddenBreakdown').value = `Correct: ${correctCount}, Wrong: ${wrongCount}, Skipped: ${skippedCount}`;
+
+        const formData = new FormData(this);
+
+        fetch(FORMSPREE_URL, {
+            method: 'POST',
+            body: formData,
+            headers: { 'Accept': 'application/json' }
+        }).finally(() => {
+            document.getElementById('quizForm').style.display = 'none';
+            document.getElementById('timer').style.display = 'none';
+
+            const resultBox = document.getElementById('result-box');
+            resultBox.style.display = 'block';
+            
+            resultBox.innerHTML = `
+                <h2>परीक्षा नतिजा (Exam Result)</h2>
+                <p class="${isPassed ? 'pass' : 'fail'}">नतिजा: ${statusText}</p>
+                <hr>
+                <p><b>कुल प्राप्तांक (Total Marks):</b> ${finalScore.toFixed(1)} / 100</p>
+                <p><b>सही उत्तर (Correct):</b> ${correctCount} (+${positiveMarks} अंक)</p>
+                <p><b>गलत उत्तर (Wrong):</b> ${wrongCount} (-${negativeMarks.toFixed(1)} अंक)</p>
+                <p><b>छोडिएको (Skipped):</b> ${skippedCount} (० अंक)</p>
+            `;
+        });
+    });
+</script>
+
+</body>
+</html>
